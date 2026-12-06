@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
+
+	"github.com/kovetskiy/mark/v16/renderer"
 
 	altsrc "github.com/urfave/cli-altsrc/v3"
 	altsrctoml "github.com/urfave/cli-altsrc/v3/toml"
@@ -231,6 +234,12 @@ var Flags = []cli.Flag{
 		Usage:   "set image alignment (left, center, right). Can be overridden per-file via the Image-Align header.",
 		Sources: cli.NewValueSourceChain(cli.EnvVar("MARK_IMAGE_ALIGN"), altsrctoml.TOML("image-align", altsrc.NewStringPtrSourcer(&filename))),
 	},
+	&cli.StringFlag{
+		Name:    "code-block-width",
+		Value:   "auto",
+		Usage:   "width of code blocks: auto (wide, or full-width when a line is longer than 100 characters), narrow, wide or full-width. A wide, full-width or narrow fence option overrides it per block.",
+		Sources: cli.NewValueSourceChain(cli.EnvVar("MARK_CODE_BLOCK_WIDTH"), altsrctoml.TOML("code-block-width", altsrc.NewStringPtrSourcer(&filename))),
+	},
 }
 
 // CheckFlags validates combinations and values of global flags.
@@ -250,6 +259,14 @@ func CheckFlags(context context.Context, command *cli.Command) (context.Context,
 				contentAppearance,
 			)
 		}
+	}
+
+	codeBlockWidth := command.String("code-block-width")
+	if codeBlockWidth != "" && !slices.Contains(renderer.CodeBlockWidths, codeBlockWidth) {
+		return context, fmt.Errorf(
+			"invalid value for --code-block-width: %q (expected: %s)",
+			codeBlockWidth, strings.Join(renderer.CodeBlockWidths, ", "),
+		)
 	}
 
 	return context, nil

@@ -76,6 +76,7 @@ type Config struct {
 	D2Scale         float64
 	Features        []string
 	ImageAlign      string
+	CodeBlockWidth  string
 	IncludePath     string
 
 	// Output is the writer used for result output (e.g. published page URLs,
@@ -286,12 +287,13 @@ func ProcessFile(file string, api *confluence.API, config Config) (*confluence.P
 		}
 
 		cfg := types.MarkConfig{
-			MermaidScale:  config.MermaidScale,
-			D2Scale:       config.D2Scale,
-			DropFirstH1:   config.DropH1,
-			StripNewlines: config.StripLinebreaks,
-			Features:      config.Features,
-			ImageAlign:    imageAlign,
+			MermaidScale:   config.MermaidScale,
+			D2Scale:        config.D2Scale,
+			DropFirstH1:    config.DropH1,
+			StripNewlines:  config.StripLinebreaks,
+			Features:       config.Features,
+			ImageAlign:     imageAlign,
+			CodeBlockWidth: config.CodeBlockWidth,
 		}
 		html, _, err := markmd.CompileMarkdown(markdown, std, file, cfg)
 		if err != nil {
@@ -368,12 +370,13 @@ func ProcessFile(file string, api *confluence.API, config Config) (*confluence.P
 	}
 
 	cfg := types.MarkConfig{
-		MermaidScale:  config.MermaidScale,
-		D2Scale:       config.D2Scale,
-		DropFirstH1:   config.DropH1,
-		StripNewlines: config.StripLinebreaks,
-		Features:      config.Features,
-		ImageAlign:    imageAlign,
+		MermaidScale:   config.MermaidScale,
+		D2Scale:        config.D2Scale,
+		DropFirstH1:    config.DropH1,
+		StripNewlines:  config.StripLinebreaks,
+		Features:       config.Features,
+		ImageAlign:     imageAlign,
+		CodeBlockWidth: config.CodeBlockWidth,
 	}
 
 	html, inlineAttachments, err := markmd.CompileMarkdown(markdown, std, file, cfg)

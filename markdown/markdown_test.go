@@ -159,6 +159,33 @@ func TestCompileMarkdownStripNewlines(t *testing.T) {
 	}
 }
 
+func TestCompileMarkdownCodeBlockWidthAuto(t *testing.T) {
+	_, filename, _, _ := runtime.Caller(0)
+	dir := path.Join(path.Dir(filename), "..")
+	err := os.Chdir(dir)
+	if err != nil {
+		panic(err)
+	}
+
+	test := assert.New(t)
+
+	lib, err := stdlib.New(nil)
+	if err != nil {
+		panic(err)
+	}
+	markdown, htmlname, html := loadData(t, "testdata/code-width.md", "-auto")
+
+	cfg := types.MarkConfig{
+		MermaidScale:   1.0,
+		D2Scale:        1.0,
+		StripNewlines:  true,
+		CodeBlockWidth: "auto",
+	}
+
+	actual, _, _ := mark.CompileMarkdown(markdown, lib, "testdata/code-width.md", cfg)
+	test.EqualValues(strings.TrimSuffix(string(html), "\n"), strings.TrimSuffix(actual, "\n"), "testdata/code-width.md vs "+htmlname)
+}
+
 func TestContinueOnError(t *testing.T) {
 	cmd := &cli.Command{
 		Name:                  "temp-mark",

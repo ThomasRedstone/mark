@@ -14,13 +14,17 @@ import (
 type ConfluenceCodeBlockRenderer struct {
 	html.Config
 	Stdlib *stdlib.Lib
+	// CodeBlockWidth is the --code-block-width value; an indented block has
+	// no fence to override it.
+	CodeBlockWidth string
 }
 
 // NewConfluenceRenderer creates a new instance of the ConfluenceRenderer
-func NewConfluenceCodeBlockRenderer(stdlib *stdlib.Lib, path string, opts ...html.Option) renderer.NodeRenderer {
+func NewConfluenceCodeBlockRenderer(stdlib *stdlib.Lib, path string, codeBlockWidth string, opts ...html.Option) renderer.NodeRenderer {
 	return &ConfluenceCodeBlockRenderer{
-		Config: html.NewConfig(),
-		Stdlib: stdlib,
+		Config:         html.NewConfig(),
+		Stdlib:         stdlib,
+		CodeBlockWidth: codeBlockWidth,
 	}
 }
 
@@ -48,6 +52,7 @@ func (r *ConfluenceCodeBlockRenderer) renderCodeBlock(writer util.BufWriter, sou
 		line := node.Lines().At(i)
 		lval = append(lval, line.Value(source)...)
 	}
+	text := strings.TrimSuffix(string(lval), "\n")
 	err := r.Stdlib.Templates.ExecuteTemplate(
 		writer,
 		"ac:code",
@@ -58,6 +63,7 @@ func (r *ConfluenceCodeBlockRenderer) renderCodeBlock(writer util.BufWriter, sou
 			Theme       string
 			Linenumbers bool
 			Firstline   int
+			Breakout    string
 			Text        string
 		}{
 			lang,
@@ -66,7 +72,8 @@ func (r *ConfluenceCodeBlockRenderer) renderCodeBlock(writer util.BufWriter, sou
 			theme,
 			linenumbers,
 			firstline,
-			strings.TrimSuffix(string(lval), "\n"),
+			breakoutMode(r.CodeBlockWidth, text),
+			text,
 		},
 	)
 	if err != nil {

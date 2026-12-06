@@ -142,6 +142,7 @@ func RunMark(ctx context.Context, cmd *cli.Command) error {
 		D2Scale:         cmd.Float("d2-scale"),
 		Features:        cmd.StringSlice("features"),
 		ImageAlign:      cmd.String("image-align"),
+		CodeBlockWidth:  cmd.String("code-block-width"),
 		IncludePath:     cmd.String("include-path"),
 
 		Output: os.Stdout,

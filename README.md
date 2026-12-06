@@ -267,6 +267,7 @@ some long bash code block
 | `title`                        | none    |
 | `linenumbers`                  | false   |
 | `1` (any number for firstline) | 1       |
+| `wide`, `full-width` (or `full`), `narrow` | `--code-block-width` |
 
 Example:
 
@@ -283,6 +284,13 @@ Example:
 * `- 1 collapse midnight title Some long long code`
   Please note that, if you want to have a code block without a language
   use `-` as the first character, if you want to have the other goodies.
+* `bash full-width`
+  Sets this block's width, overriding `--code-block-width`.
+
+Code blocks get the Confluence editor's width presets (`breakoutMode`), so
+readers don't drag long blocks wider by hand. `--code-block-width` sets the
+default: `auto` (the default) makes a block wide, or full-width when its
+longest line is longer than 100 characters; `narrow` leaves the page width.
 
 More details at Confluence [Code Block Macro](https://confluence.atlassian.com/doc/code-block-macro-139390.html) doc.
 
@@ -867,6 +875,7 @@ GLOBAL OPTIONS:
    --edit-lock, -k                          lock page editing to current user only to prevent accidental manual edits over Confluence Web UI. [$MARK_EDIT_LOCK]
    --drop-h1                                don't include the first H1 heading in Confluence output. [$MARK_DROP_H1]
    --strip-linebreaks, -L                   remove linebreaks inside of tags, to accommodate non-standard Confluence behavior [$MARK_STRIP_LINEBREAKS]
+   --code-block-width string                width of code blocks: auto (wide, or full-width when a line is longer than 100 characters), narrow, wide or full-width. A wide, full-width or narrow fence option overrides it per block. (default: "auto") [$MARK_CODE_BLOCK_WIDTH]
    --title-from-h1                          extract page title from a leading H1 heading. If no H1 heading on a page exists, then title must be set in the page metadata. Mutually exclusive with --title-from-filename. [$MARK_TITLE_FROM_H1]
    --title-from-filename                    use the filename (without extension) as the Confluence page title if no explicit page title is set in the metadata. Mutually exclusive with --title-from-h1. [$MARK_TITLE_FROM_FILENAME]
    --title-append-generated-hash            appends a short hash generated from the path of the page (space, parents, and title) to the title [$MARK_TITLE_APPEND_GENERATED_HASH]

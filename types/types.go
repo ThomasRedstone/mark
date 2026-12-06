@@ -7,4 +7,6 @@ type MarkConfig struct {
 	StripNewlines bool
 	Features      []string
 	ImageAlign    string
+	// CodeBlockWidth is auto, narrow, wide or full-width; empty is narrow.
+	CodeBlockWidth string
 }

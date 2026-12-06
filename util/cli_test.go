@@ -15,6 +15,7 @@ func runWithArgs(args []string) error {
 			&cli.BoolFlag{Name: "title-from-h1"},
 			&cli.BoolFlag{Name: "title-from-filename"},
 			&cli.StringFlag{Name: "content-appearance"},
+			&cli.StringFlag{Name: "code-block-width"},
 		},
 		Before: CheckFlags,
 		Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -71,6 +72,24 @@ func TestContentAppearanceFlagValidation(t *testing.T) {
 
 	t.Run("invalid value is rejected", func(t *testing.T) {
 		err := runWithArgs([]string{"cmd", "--content-appearance", "nope"})
+		if err == nil {
+			t.Errorf("expected error, got nil")
+		}
+	})
+}
+
+func TestCodeBlockWidthFlagValidation(t *testing.T) {
+	for _, width := range []string{"auto", "narrow", "wide", "full-width"} {
+		t.Run(width+" is accepted", func(t *testing.T) {
+			err := runWithArgs([]string{"cmd", "--code-block-width", width})
+			if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+		})
+	}
+
+	t.Run("invalid value is rejected", func(t *testing.T) {
+		err := runWithArgs([]string{"cmd", "--code-block-width", "full"})
 		if err == nil {
 			t.Errorf("expected error, got nil")
 		}

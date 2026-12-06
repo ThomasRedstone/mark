@@ -26,7 +26,7 @@ type ConfluenceFencedCodeBlockRenderer struct {
 }
 
 var reBlockDetails = regexp.MustCompile(
-	// (<Lang>|-) (collapse|<theme>|\d)* (title <title>)?
+	// (<Lang>|-) (collapse|nocollapse|linenumbers|<width>|<theme>|\d)* (title <title>)?
 
 	`^(?:(\w*)|-)\s*\b(\S.*?\S?)??\s*(?:\btitle\s+(\S.*\S?))?$`,
 )
@@ -96,6 +96,7 @@ func (r *ConfluenceFencedCodeBlockRenderer) renderFencedCodeBlock(writer util.Bu
 	lang := ""
 	var options []string
 	title := ""
+	width := r.MarkConfig.CodeBlockWidth
 	if len(groups) > 0 {
 		lang, options, title = groups[1], strings.Fields(groups[2]), groups[3]
 		for _, option := range options {
@@ -105,6 +106,10 @@ func (r *ConfluenceFencedCodeBlockRenderer) renderFencedCodeBlock(writer util.Bu
 			}
 			if option == "nocollapse" {
 				collapse = false
+				continue
+			}
+			if w := codeBlockWidthOption(option); w != "" {
+				width = w
 				continue
 			}
 			if option == "linenumbers" {
@@ -220,6 +225,7 @@ func (r *ConfluenceFencedCodeBlockRenderer) renderFencedCodeBlock(writer util.Bu
 		}
 
 	} else {
+		text := strings.TrimSuffix(string(lval), "\n")
 		err := r.Stdlib.Templates.ExecuteTemplate(
 			writer,
 			"ac:code",
@@ -230,6 +236,7 @@ func (r *ConfluenceFencedCodeBlockRenderer) renderFencedCodeBlock(writer util.Bu
 				Theme       string
 				Linenumbers bool
 				Firstline   int
+				Breakout    string
 				Text        string
 			}{
 				lang,
@@ -238,7 +245,8 @@ func (r *ConfluenceFencedCodeBlockRenderer) renderFencedCodeBlock(writer util.Bu
 				theme,
 				linenumbers,
 				firstline,
-				strings.TrimSuffix(string(lval), "\n"),
+				breakoutMode(width, text),
+				text,
 			},
 		)
 
